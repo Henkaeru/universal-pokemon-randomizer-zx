@@ -172,6 +172,14 @@ public class Randomizer {
             pokemonTraitsChanged = true;
         }
 
+        // "Keep starter evolutions": the starters must be known before evolutions are randomized,
+        // so pick them now (types are already final, so the starter text still matches)
+        boolean startersPickedEarly = false;
+        if (settings.isKeepStarterEvolutions() && settings.getEvolutionsMod() != Settings.EvolutionsMod.UNCHANGED) {
+            startersChanged = pickStarters();
+            startersPickedEarly = true;
+        }
+
         // Random Evos
         // Applied after type to pick new evos based on new types.
 
@@ -258,21 +266,8 @@ public class Randomizer {
 
         // Starter Pokemon
         // Applied after type to update the strings correctly based on new types
-        switch(settings.getStartersMod()) {
-            case CUSTOM:
-                romHandler.customStarters(settings);
-                startersChanged = true;
-                break;
-            case COMPLETELY_RANDOM:
-                romHandler.randomizeStarters(settings);
-                startersChanged = true;
-                break;
-            case RANDOM_WITH_TWO_EVOLUTIONS:
-                romHandler.randomizeBasicTwoEvosStarters(settings);
-                startersChanged = true;
-                break;
-            default:
-                break;
+        if (!startersPickedEarly) {
+            startersChanged = pickStarters();
         }
         if (settings.isRandomizeStartersHeldItems() && !(romHandler instanceof Gen1RomHandler)) {
             romHandler.randomizeStarterHeldItems(settings);
@@ -1054,6 +1049,22 @@ public class Randomizer {
             }
         }
         log.println();
+    }
+
+    private boolean pickStarters() {
+        switch(settings.getStartersMod()) {
+            case CUSTOM:
+                romHandler.customStarters(settings);
+                return true;
+            case COMPLETELY_RANDOM:
+                romHandler.randomizeStarters(settings);
+                return true;
+            case RANDOM_WITH_TWO_EVOLUTIONS:
+                romHandler.randomizeBasicTwoEvosStarters(settings);
+                return true;
+            default:
+                return false;
+        }
     }
 
     private void logStarters(final PrintStream log) {

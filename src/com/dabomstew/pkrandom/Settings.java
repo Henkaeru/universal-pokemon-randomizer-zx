@@ -105,6 +105,7 @@ public class Settings {
 
     private StartersMod startersMod = StartersMod.UNCHANGED;
     private boolean allowStarterAltFormes;
+    private boolean keepStarterEvolutions; // random evolutions leave the starters' lines alone
 
     // index in the rom's list of pokemon
     // offset from the dropdown index from RandomizerGUI by 1
@@ -386,7 +387,8 @@ public class Settings {
         // 4: starter pokemon stuff
         out.write(makeByteSelected(startersMod == StartersMod.CUSTOM, startersMod == StartersMod.COMPLETELY_RANDOM,
                 startersMod == StartersMod.UNCHANGED, startersMod == StartersMod.RANDOM_WITH_TWO_EVOLUTIONS,
-                randomizeStartersHeldItems, banBadRandomStarterHeldItems, allowStarterAltFormes));
+                randomizeStartersHeldItems, banBadRandomStarterHeldItems, allowStarterAltFormes,
+                keepStarterEvolutions));
 
         // 5 - 10: dropdowns
         write2ByteInt(out, customStarters[0] - 1);
@@ -656,6 +658,7 @@ public class Settings {
         settings.setRandomizeStartersHeldItems(restoreState(data[4], 4));
         settings.setBanBadRandomStarterHeldItems(restoreState(data[4], 5));
         settings.setAllowStarterAltFormes(restoreState(data[4],6));
+        settings.setKeepStarterEvolutions(restoreState(data[4], 7));
 
         settings.setCustomStarters(new int[] { FileFunctions.read2ByteInt(data, 5) + 1,
                 FileFunctions.read2ByteInt(data, 7) + 1, FileFunctions.read2ByteInt(data, 9) + 1 });
@@ -937,7 +940,7 @@ public class Settings {
             this.currentRestrictions = null;
             this.setLimitPokemon(false);
         } else if (this.currentRestrictions != null) {
-            this.currentRestrictions.limitToGen(rh.generationOfPokemon());
+            this.currentRestrictions.limitToGen(rh.generationOfSpecies());
         }
 
         // gen 5 exclusive stuff
@@ -1351,6 +1354,14 @@ public class Settings {
 
     public void setAllowStarterAltFormes(boolean allowStarterAltFormes) {
         this.allowStarterAltFormes = allowStarterAltFormes;
+    }
+
+    public boolean isKeepStarterEvolutions() {
+        return keepStarterEvolutions;
+    }
+
+    public void setKeepStarterEvolutions(boolean keepStarterEvolutions) {
+        this.keepStarterEvolutions = keepStarterEvolutions;
     }
 
     

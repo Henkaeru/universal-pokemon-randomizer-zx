@@ -194,8 +194,10 @@ public class BLZCoder {
                 EXIT("\nFile has a bad header\n");
                 return null;
             }
-            hdr_len = pak_buffer[pak_len - 5];
-            if (hdr_len < 8 || hdr_len > 0xB) {
+            // Accept any header length >= 8: the DS BIOS/MI decompressor just skips the header,
+            // and some modern compressors (used by e.g. Boundless Black 2) pad it to larger sizes.
+            hdr_len = pak_buffer[pak_len - 5] & 0xFF;
+            if (hdr_len < 8) {
                 EXIT("\nBad header length\n");
                 return null;
             }

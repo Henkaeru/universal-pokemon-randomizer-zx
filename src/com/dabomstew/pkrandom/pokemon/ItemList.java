@@ -59,6 +59,18 @@ public class ItemList {
         }
     }
 
+    public void allowSingles(int... indexes) {
+        for (int index : indexes) {
+            items[index] = true;
+        }
+    }
+
+    public void tmSingles(int... indexes) {
+        for (int index : indexes) {
+            tms[index] = true;
+        }
+    }
+
     public void tmRange(int startIndex, int length) {
         for (int i = 0; i < length; i++) {
             tms[i + startIndex] = true;

@@ -123,8 +123,20 @@ public abstract class AbstractRomHandler implements RomHandler {
             }
 
             int maxGen7SpeciesID = isSM ? Species.marshadow : Species.zeraora;
+            if (allPokemon.size() > Species.melmetal) {
+                maxGen7SpeciesID = Species.melmetal; // Meltan/Melmetal are Gen 7 too when the ROM has them
+            }
             if (restrictions.allow_gen7 && allPokemon.size() > maxGen7SpeciesID) {
                 addPokesFromRange(mainPokemonList, allPokemon, Species.rowlet, maxGen7SpeciesID);
+            }
+
+            // Gen 8 = Grookey (810) - Enamorus (905), Gen 9 = Sprigatito (906) - Pecharunt (1025)
+            if (restrictions.allow_gen8 && allPokemon.size() > 905) {
+                addPokesFromRange(mainPokemonList, allPokemon, Species.grookey, 905);
+            }
+
+            if (restrictions.allow_gen9 && allPokemon.size() > 1025) {
+                addPokesFromRange(mainPokemonList, allPokemon, 906, 1025);
             }
 
             // If the user specified it, add all the evolutionary relatives for everything in the mainPokemonList
@@ -134,6 +146,16 @@ public abstract class AbstractRomHandler implements RomHandler {
 
             // Now that mainPokemonList has all the selected Pokemon, update mainPokemonListInclFormes too
             addAllPokesInclFormes(mainPokemonList, mainPokemonListInclFormes);
+
+            // Alt formes are offered separately (trainers/statics with "allow alt formes"): only keep those
+            // whose base species passed the limit, or e.g. Sandslash-Alola slips into a Gen 9 only run
+            List<Pokemon> allowedAltFormes = new ArrayList<>();
+            for (Pokemon f : altFormesList) {
+                if (f.baseForme != null && mainPokemonList.contains(f.baseForme)) {
+                    allowedAltFormes.add(f);
+                }
+            }
+            altFormesList = allowedAltFormes;
 
             // Populate megaEvolutionsList with all of the mega evolutions that exist in the pool
             List<MegaEvolution> allMegaEvolutions = this.getMegaEvolutions();
@@ -1595,33 +1617,44 @@ public abstract class AbstractRomHandler implements RomHandler {
         }
     }
 
+    // The walks below keep a visited set: with "evolve every level" the evolution graph contains cycles.
     private void setIllegalPreEvos(Pokemon pk, List<Pokemon> illegalList) {
+        setIllegalPreEvos(pk, illegalList, new HashSet<>());
+    }
+
+    private void setIllegalPreEvos(Pokemon pk, List<Pokemon> illegalList, Set<Pokemon> visited) {
+        if (!visited.add(pk)) return;
         for (Evolution evo: pk.evolutionsTo) {
-            pk = evo.from;
-            illegalList.add(pk);
-            setIllegalPreEvos(pk, illegalList);
+            illegalList.add(evo.from);
+            setIllegalPreEvos(evo.from, illegalList, visited);
         }
     }
 
     private void setIllegalEvos(Pokemon pk, List<Pokemon> illegalList) {
+        setIllegalEvos(pk, illegalList, new HashSet<>());
+    }
+
+    private void setIllegalEvos(Pokemon pk, List<Pokemon> illegalList, Set<Pokemon> visited) {
+        if (!visited.add(pk)) return;
         for (Evolution evo: pk.evolutionsFrom) {
-            pk = evo.to;
-            illegalList.add(pk);
-            setIllegalEvos(pk, illegalList);
+            illegalList.add(evo.to);
+            setIllegalEvos(evo.to, illegalList, visited);
         }
     }
 
     private List<Pokemon> getFinalEvos(Pokemon pk) {
         List<Pokemon> finalEvos = new ArrayList<>();
-        traverseEvolutions(pk, finalEvos);
+        traverseEvolutions(pk, finalEvos, new HashSet<>());
         return finalEvos;
     }
 
-    private void traverseEvolutions(Pokemon pk, List<Pokemon> finalEvos) {
+    private void traverseEvolutions(Pokemon pk, List<Pokemon> finalEvos, Set<Pokemon> visited) {
+        if (!visited.add(pk)) {
+            return; // cycle: no final evolution on this path
+        }
         if (!pk.evolutionsFrom.isEmpty()) {
             for (Evolution evo: pk.evolutionsFrom) {
-                pk = evo.to;
-                traverseEvolutions(pk, finalEvos);
+                traverseEvolutions(evo.to, finalEvos, visited);
             }
         } else {
             finalEvos.add(pk);
@@ -2106,7 +2139,7 @@ public abstract class AbstractRomHandler implements RomHandler {
                 additional = additionalNormal;
             }
 
-            if (additional == 0) {
+            if (additional == 0 || t.pokemon.isEmpty()) { // empty = unused placeholder trainer slot
                 continue;
             }
 
@@ -4205,7 +4238,11 @@ public abstract class AbstractRomHandler implements RomHandler {
                     boolean limitBST = oldPK.baseForme == null ?
                             limitMainGameLegendaries && mainGameLegendaries.contains(oldPK.number) :
                             limitMainGameLegendaries && mainGameLegendaries.contains(oldPK.baseForme.number);
-                    if (reallySwapMegaEvos && old.canMegaEvolve()) {
+                    // With a generation limit there may be no Mega-capable species at all (e.g. Gen 9 only):
+                    // then replace it like any other static instead of searching an empty list forever
+                    boolean megaReplacementExists = megaEvolutionsList.stream()
+                            .anyMatch(mega -> mega.method == 1 && mainPokemonList.contains(mega.from));
+                    if (reallySwapMegaEvos && old.canMegaEvolve() && megaReplacementExists) {
                         List<Pokemon> megaEvoPokemonLeft =
                                 megaEvolutionsList
                                         .stream()
@@ -4477,7 +4514,7 @@ public abstract class AbstractRomHandler implements RomHandler {
 
         // Determine which moves are pickable
         List<Move> usableMoves = new ArrayList<>(allMoves);
-        usableMoves.remove(0); // remove null entry
+        usableMoves.removeIf(Objects::isNull); // remove null entries (index 0, and placeholder slots in expanded hacks)
         Set<Move> unusableMoves = new HashSet<>();
         Set<Move> unusableDamagingMoves = new HashSet<>();
 
@@ -4740,7 +4777,7 @@ public abstract class AbstractRomHandler implements RomHandler {
 
         // Determine which moves are pickable
         List<Move> usableMoves = new ArrayList<>(allMoves);
-        usableMoves.remove(0); // remove null entry
+        usableMoves.removeIf(Objects::isNull); // remove null entries (index 0, and placeholder slots in expanded hacks)
         Set<Move> unusableMoves = new HashSet<>();
         Set<Move> unusableDamagingMoves = new HashSet<>();
 
@@ -5492,6 +5529,9 @@ public abstract class AbstractRomHandler implements RomHandler {
             }
         }
 
+        Set<Pokemon> starterLines = keepStarterLines(settings, pokemonPool);
+        List<Pokemon> starterLineFallback = new ArrayList<>();
+
         // Cache old evolutions for data later
         Map<Pokemon, List<Evolution>> originalEvos = new HashMap<>();
         for (Pokemon pk : pokemonPool) {
@@ -5536,6 +5576,7 @@ public abstract class AbstractRomHandler implements RomHandler {
                 for (Evolution ev : oldEvos) {
                     // Pick a Pokemon as replacement
                     replacements.clear();
+                    starterLineFallback.clear();
 
                     List<Pokemon> chosenList =
                             allowAltFormes ?
@@ -5558,6 +5599,12 @@ public abstract class AbstractRomHandler implements RomHandler {
 
                         // Prevent evolving into banned Pokemon (mandatory)
                         if (banned.contains(pk)) {
+                            continue;
+                        }
+
+                        // Keep the starters' lines to themselves, unless nothing else fits (checked after this loop)
+                        if (starterLines.contains(pk)) {
+                            starterLineFallback.add(pk);
                             continue;
                         }
 
@@ -5592,7 +5639,7 @@ public abstract class AbstractRomHandler implements RomHandler {
                                 exceededLimit = true;
                                 break;
                             } else if (numPreEvos == stageLimit - 1 && pk2.evolutionsFrom.size() == 0
-                                    && originalEvos.get(pk2).size() > 0) {
+                                    && originalEvos.getOrDefault(pk2, Collections.emptyList()).size() > 0) {
                                 exceededLimit = true;
                                 break;
                             }
@@ -5609,6 +5656,9 @@ public abstract class AbstractRomHandler implements RomHandler {
                         replacements.add(pk);
                     }
 
+                    if (replacements.isEmpty()) {
+                        replacements.addAll(starterLineFallback);
+                    }
                     // If we don't have any candidates after Step 1, severe
                     // failure
                     // exit out of this loop and try again from scratch
@@ -5732,6 +5782,9 @@ public abstract class AbstractRomHandler implements RomHandler {
             }
         }
 
+        Set<Pokemon> starterLines = keepStarterLines(settings, pokemonPool);
+        List<Pokemon> starterLineFallback = new ArrayList<>();
+
         Set<EvolutionPair> oldEvoPairs = new HashSet<>();
 
         if (forceChange) {
@@ -5766,6 +5819,8 @@ public abstract class AbstractRomHandler implements RomHandler {
             for (Pokemon fromPK : pokemonPool) {
                 // Pick a Pokemon as replacement
                 replacements.clear();
+                starterLineFallback.clear();
+                List<Pokemon> oldEvoFallback = new ArrayList<>();
 
                 List<Pokemon> chosenList =
                         allowAltFormes ?
@@ -5791,9 +5846,16 @@ public abstract class AbstractRomHandler implements RomHandler {
                         continue;
                     }
 
+                    // Keep the starters' lines to themselves, unless nothing else fits (checked after this loop)
+                    if (starterLines.contains(pk)) {
+                        starterLineFallback.add(pk);
+                        continue;
+                    }
+
                     // Prevent evolving into old thing if flagged
                     EvolutionPair ep = new EvolutionPair(fromPK, pk);
                     if (forceChange && oldEvoPairs.contains(ep)) {
+                        oldEvoFallback.add(pk);
                         continue;
                     }
 
@@ -5801,11 +5863,17 @@ public abstract class AbstractRomHandler implements RomHandler {
                     replacements.add(pk);
                 }
 
-                // If we don't have any candidates after Step 1, severe failure
-                // exit out of this loop and try again from scratch
-                if (replacements.size() == 0) {
-                    hadError = true;
-                    break;
+                if (replacements.isEmpty()) {
+                    replacements.addAll(starterLineFallback);
+                }
+                // A small pool (e.g. a generation limit) can leave only the old evolution with the same EXP curve:
+                // bend "force change" for this one species rather than fail the whole randomization
+                if (replacements.isEmpty()) {
+                    replacements.addAll(oldEvoFallback);
+                }
+                // Nothing else shares its EXP curve at all: it just doesn't evolve
+                if (replacements.isEmpty()) {
+                    continue;
                 }
 
                 // Step 2: filter by type, if needed
@@ -6494,13 +6562,13 @@ public abstract class AbstractRomHandler implements RomHandler {
 
     private List<Pokemon> allPokemonWithoutNull() {
         List<Pokemon> allPokes = new ArrayList<>(this.getPokemon());
-        allPokes.remove(0);
+        allPokes.removeIf(Objects::isNull);
         return allPokes;
     }
 
     private List<Pokemon> allPokemonInclFormesWithoutNull() {
         List<Pokemon> allPokes = new ArrayList<>(this.getPokemonInclFormes());
-        allPokes.remove(0);
+        allPokes.removeIf(Objects::isNull);
         return allPokes;
     }
 
@@ -6818,6 +6886,42 @@ public abstract class AbstractRomHandler implements RomHandler {
         return pokemon;
     }
 
+    /**
+     * "Keep starter evolutions": takes the starters' whole families (pre-evolutions, evolutions and their alt
+     * formes) out of evolution randomizing, so each line stays exactly as it was. Callers also avoid making
+     * other species evolve into them, unless nothing else fits. Returns an empty set when the setting is off.
+     */
+    private Set<Pokemon> keepStarterLines(Settings settings, List<Pokemon> pokemonPool) {
+        Set<Pokemon> keep = new HashSet<>();
+        if (!settings.isKeepStarterEvolutions()) {
+            return keep;
+        }
+        Deque<Pokemon> toCheck = new ArrayDeque<>();
+        for (Pokemon starter : getStarters()) {
+            if (starter != null) {
+                toCheck.add(starter);
+            }
+        }
+        List<Pokemon> allInclFormes = getPokemonInclFormes();
+        while (!toCheck.isEmpty()) {
+            Pokemon pk = toCheck.poll();
+            if (!keep.add(pk)) {
+                continue;
+            }
+            toCheck.addAll(relatedPokemon(pk));
+            if (pk.baseForme != null) {
+                toCheck.add(pk.baseForme);
+            }
+            for (Pokemon forme : allInclFormes) {
+                if (forme != null && forme.baseForme == pk) {
+                    toCheck.add(forme);
+                }
+            }
+        }
+        pokemonPool.removeAll(keep);
+        return keep;
+    }
+
     private Set<Pokemon> relatedPokemon(Pokemon original) {
         Set<Pokemon> results = new HashSet<>();
         results.add(original);
@@ -7048,6 +7152,10 @@ public abstract class AbstractRomHandler implements RomHandler {
         int minTarget = limitBST ? currentBST - currentBST / 5 : currentBST - currentBST / 10;
         int maxTarget = limitBST ? currentBST : currentBST + currentBST / 10;
         List<Pokemon> canPick = new ArrayList<>();
+        // Nothing to choose from: the loop below would never end. Keep the original Pokemon.
+        if (pokemonPool.isEmpty() || (banSamePokemon && pokemonPool.size() == 1 && pokemonPool.get(0) == current)) {
+            return current;
+        }
         int expandRounds = 0;
         while (canPick.isEmpty() || (canPick.size() < 3 && expandRounds < 3)) {
             for (Pokemon pk : pokemonPool) {

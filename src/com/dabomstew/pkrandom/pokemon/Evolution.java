@@ -34,6 +34,9 @@ public class Evolution implements Comparable<Evolution> {
     public int forme;
     public String formeSuffix = "";
     public int level = 0;
+    // Raw evolution method/parameter as read from the ROM (-1 if not applicable). Lets a ROM handler write back
+    // ROM-specific methods unchanged if the randomizer didn't touch this evolution.
+    public int rawMethod = -1, rawParam = 0;
 
     public Evolution(Pokemon from, Pokemon to, boolean carryStats, EvolutionType type, int extra) {
         this.from = from;

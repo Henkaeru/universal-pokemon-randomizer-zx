@@ -245,6 +245,7 @@ public class NewRandomizerGUI {
     private JSpinner tpRegularTrainersSpinner;
     private JLabel tpAdditionalPokemonForLabel;
     private JCheckBox peAllowAltFormesCheckBox;
+    private JCheckBox peKeepStarterEvolutionsCheckBox;
     private JCheckBox miscSOSBattlesCheckBox;
     private JCheckBox tpRandomShinyTrainerPokemonCheckBox;
     private JRadioButton totpUnchangedRadioButton;
@@ -508,7 +509,7 @@ public class NewRandomizerGUI {
         keepOrUnloadGameAfterRandomizingMenuItem.addActionListener(e -> keepOrUnloadGameAfterRandomizingMenuItemActionPerformed());
         limitPokemonButton.addActionListener(e -> {
             NewGenerationLimitDialog gld = new NewGenerationLimitDialog(frame, currentRestrictions,
-                    romHandler.generationOfPokemon(), romHandler.forceSwapStaticMegaEvos());
+                    romHandler.generationOfSpecies(), romHandler.forceSwapStaticMegaEvos());
             if (gld.pressedOK()) {
                 currentRestrictions = gld.getChoice();
                 if (currentRestrictions != null && !currentRestrictions.allowTrainerSwapMegaEvolvables(
@@ -1445,7 +1446,7 @@ public class NewRandomizerGUI {
         limitPokemonCheckBox.setSelected(settings.isLimitPokemon());
         currentRestrictions = settings.getCurrentRestrictions();
         if (currentRestrictions != null) {
-            currentRestrictions.limitToGen(romHandler.generationOfPokemon());
+            currentRestrictions.limitToGen(romHandler.generationOfSpecies());
         }
         noIrregularAltFormesCheckBox.setSelected(settings.isBanIrregularAltFormes());
         raceModeCheckBox.setSelected(settings.isRaceMode());
@@ -1519,6 +1520,7 @@ public class NewRandomizerGUI {
         peLimitEvolutionsToThreeCheckBox.setSelected(settings.isEvosMaxThreeStages());
         peForceChangeCheckBox.setSelected(settings.isEvosForceChange());
         peAllowAltFormesCheckBox.setSelected(settings.isEvosAllowAltFormes());
+        peKeepStarterEvolutionsCheckBox.setSelected(settings.isKeepStarterEvolutions());
 
         mdRandomizeMoveAccuracyCheckBox.setSelected(settings.isRandomizeMoveAccuracies());
         mdRandomizeMoveCategoryCheckBox.setSelected(settings.isRandomizeMoveCategory());
@@ -1758,6 +1760,7 @@ public class NewRandomizerGUI {
         settings.setEvosMaxThreeStages(peLimitEvolutionsToThreeCheckBox.isSelected());
         settings.setEvosForceChange(peForceChangeCheckBox.isSelected());
         settings.setEvosAllowAltFormes(peAllowAltFormesCheckBox.isSelected() && peAllowAltFormesCheckBox.isVisible());
+        settings.setKeepStarterEvolutions(peKeepStarterEvolutionsCheckBox.isSelected());
 
         settings.setRandomizeMoveAccuracies(mdRandomizeMoveAccuracyCheckBox.isSelected());
         settings.setRandomizeMoveCategory(mdRandomizeMoveCategoryCheckBox.isSelected());
@@ -2146,6 +2149,9 @@ public class NewRandomizerGUI {
         peAllowAltFormesCheckBox.setVisible(true);
         peAllowAltFormesCheckBox.setEnabled(false);
         peAllowAltFormesCheckBox.setSelected(false);
+        peKeepStarterEvolutionsCheckBox.setVisible(true);
+        peKeepStarterEvolutionsCheckBox.setEnabled(false);
+        peKeepStarterEvolutionsCheckBox.setSelected(false);
         spUnchangedRadioButton.setVisible(true);
         spUnchangedRadioButton.setEnabled(false);
         spUnchangedRadioButton.setSelected(false);
@@ -3196,6 +3202,7 @@ public class NewRandomizerGUI {
             peLimitEvolutionsToThreeCheckBox.setEnabled(true);
             peForceChangeCheckBox.setEnabled(true);
             peAllowAltFormesCheckBox.setEnabled(true);
+            peKeepStarterEvolutionsCheckBox.setEnabled(true);
         } else if (peRandomEveryLevelRadioButton.isSelected()) {
             peSimilarStrengthCheckBox.setEnabled(false);
             peSimilarStrengthCheckBox.setSelected(false);
@@ -3204,6 +3211,7 @@ public class NewRandomizerGUI {
             peLimitEvolutionsToThreeCheckBox.setSelected(false);
             peForceChangeCheckBox.setEnabled(true);
             peAllowAltFormesCheckBox.setEnabled(true);
+            peKeepStarterEvolutionsCheckBox.setEnabled(true);
         } else {
             peSimilarStrengthCheckBox.setEnabled(false);
             peSimilarStrengthCheckBox.setSelected(false);
@@ -3215,6 +3223,8 @@ public class NewRandomizerGUI {
             peForceChangeCheckBox.setSelected(false);
             peAllowAltFormesCheckBox.setEnabled(false);
             peAllowAltFormesCheckBox.setSelected(false);
+            peKeepStarterEvolutionsCheckBox.setEnabled(false);
+            peKeepStarterEvolutionsCheckBox.setSelected(false);
         }
 
         boolean spCustomStatus = spCustomRadioButton.isSelected();

@@ -1,35 +1,42 @@
-Universal Pokemon Randomizer ZX by Ajarmar
+# UPR-ZX, but it opens Boundless Black 2
 
-With significant contributions from darkeye, cleartonic
+A fork of [Universal Pokemon Randomizer ZX](https://github.com/Ajarmar/universal-pokemon-randomizer-zx) 4.6.1
+that can randomize **Pokemon Boundless Black 2 v1.1.0**.
 
-Based on the Universal Pokemon Randomizer by Dabomstew
+## How this was made
 
-# Info
+I wanted to randomize Boundless Black 2. I asked an AI to make it happen and went to do something else.
+It came back with a few thousand lines of changes, a reverse-engineered TM table, a homemade build
+pipeline and fixes for bugs I didn't know existed.
 
-This fork was originally made to make some minor tweaks and fixes, but became a bit more ambitious since 2020. There are several new features and supported games (including 3DS games) compared to the original Universal Pokemon Randomizer.
+I have not read any of it.
 
-Have a look at the [release page](https://github.com/Ajarmar/universal-pokemon-randomizer-zx/releases) for changelogs and downloads.
+What I can tell you is that I loaded the ROM, clicked Randomize, and the game booted.
+That's the full extent of my quality assurance.
 
-# Contributing
+If it breaks, I'll be as surprised as you, and about as qualified to fix it. Good luck.
 
-If you want to contribute something to the codebase, we'd recommend creating an issue for it first (using the`Contribution Idea` template). This way, we can discuss whether or not it's a good fit for the randomizer before you put in the work to implement it. This is just to save you time in the event that we don't think it's something we want to accept.
+## Using it
 
-See [the Wiki Page](https://github.com/Ajarmar/universal-pokemon-randomizer-zx/wiki/Building-Universal-Pokemon-Randomizer-ZX) for setting up to build/test locally.
+1. Grab Java 8 or newer.
+2. Build it with `./build.sh` (needs a JDK and Maven), which gives you `dist/PokeRandoZX.jar`.
+3. Run `dist/launcher_UNIX.sh` (or the Windows/Mac launcher), open your Boundless Black 2 v1.1.0 ROM and
+   randomize like normal. **Save to a new file**, don't overwrite your ROM.
 
-### What is a good fit for the randomizer?
+Normal Gen 1-7 ROMs should still work exactly like upstream, according to the AI.
 
-In general, we try to make settings as universal as possible. This means that it preferably should work in as many games as possible, and also that it's something that many people will find useful. If the setting is very niche, it will mostly just bloat the GUI.
+## Stuff it apparently does
 
-If your idea is a change to an existing setting rather than a new setting, it needs to be well motivated.
+- All 1025 species, regional formes, Megas, Gen 9 moves, the Fairy type and new abilities
+- All 194 TMs (not just the first 95), the hack's new items, starter sprites, Pokedex areas
+- Generation limits up to Gen 9
+- A new **Keep Starter Evolutions** checkbox, so your starter evolves properly even with random evolutions
 
-# Feature requests
+The AI's own notes, if you want the technical details: [BOUNDLESS_BLACK_2.md](BOUNDLESS_BLACK_2.md).
 
-We do not take feature requests.
+## Credits
 
-# Bug reports
-
-If you encounter something that seems to be a bug, submit an issue using the `Bug Report` issue template.
-
-# Other problems
-
-If you have problems using the randomizer, it could be because of some problem with Java or your operating system. **If you have problems with starting the randomizer specifically, [read this page first before creating an issue.](https://github.com/Ajarmar/universal-pokemon-randomizer-zx/wiki/About-Java)** If that page does not solve your problem, submit an issue using the `Need Help` issue template.
+All the real work is from [Ajarmar's UPR-ZX](https://github.com/Ajarmar/universal-pokemon-randomizer-zx)
+(with darkeye and cleartonic), based on Dabomstew's Universal Pokemon Randomizer, and from the
+Boundless Black 2 team for the hack itself. The original README is in [README_UPSTREAM.md](README_UPSTREAM.md).
+GPL-3.0 like upstream. No ROMs here, bring your own.

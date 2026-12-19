@@ -631,6 +631,11 @@ public interface RomHandler {
 
     int generationOfPokemon();
 
+    // Newest generation whose species are in the ROM, for "limit Pokemon" (expanded hacks go past their engine gen)
+    default int generationOfSpecies() {
+        return generationOfPokemon();
+    }
+
     void writeCheckValueToROM(int value);
 
     // ===========

@@ -485,6 +485,7 @@ public class Gen5Constants {
         table[0x0E] = Type.ICE;
         table[0x0F] = Type.DRAGON;
         table[0x10] = Type.DARK;
+        table[0x11] = Type.FAIRY; // only used by hacks that add the Fairy type
         return table;
     }
 
@@ -527,6 +528,8 @@ public class Gen5Constants {
             return 0x08;
         case DARK:
             return 0x10;
+        case FAIRY:
+            return 0x11; // only used by hacks that add the Fairy type
         default:
             return 0; // normal by default
         }

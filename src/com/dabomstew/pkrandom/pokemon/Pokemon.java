@@ -37,6 +37,9 @@ public class Pokemon implements Comparable<Pokemon> {
 
     public String name;
     public int number;
+    // National Dex number, for ROMs whose internal species IDs differ from it (e.g. expanded Gen 5 hacks).
+    // 0 means "same as number".
+    public int nationalNumber = 0;
 
     public String formeSuffix = "";
     public Pokemon baseForme = null;
@@ -302,11 +305,43 @@ public class Pokemon implements Comparable<Pokemon> {
             Species.xurkitree, Species.celesteela, Species.kartana, Species.guzzlord, Species.poipole, Species.naganadel,
             Species.stakataka, Species.blacephalon);
 
+    // Gen 8 and 9 legendaries/mythicals by National Dex number. Only consulted for Pokemon that have an explicit
+    // nationalNumber, since no supported vanilla game has these species.
+    private static final List<Integer> legendariesGen8Plus = Arrays.asList(808, 809, 888, 889, 890, 891, 892, 893, 894, 895,
+            896, 897, 898, 905, 1001, 1002, 1003, 1004, 1007, 1008, 1014, 1015, 1016, 1017, 1024, 1025);
+
+    private static final List<Integer> strongLegendariesGen8Plus = Arrays.asList(888, 889, 890, 898, 1007, 1008,
+            1024);
+
+    // Paradox Pokemon behave like Ultra Beasts for the purposes of the randomizer (not legendary, but rare and strong).
+    private static final List<Integer> paradoxPokemon = Arrays.asList(984, 985, 986, 987, 988, 989, 990, 991, 992, 993,
+            994, 995, 1005, 1006, 1009, 1010, 1020, 1021, 1022, 1023);
+
+    private Pokemon nationalBase() {
+        Pokemon base = this;
+        while (base.formeNumber != 0 && base.baseForme != null) {
+            base = base.baseForme;
+        }
+        return base;
+    }
+
+    public int getNationalNumber() {
+        return nationalNumber > 0 ? nationalNumber : number;
+    }
+
     public boolean isLegendary() {
+        Pokemon base = nationalBase();
+        if (base.nationalNumber > 0) {
+            return legendaries.contains(base.nationalNumber) || legendariesGen8Plus.contains(base.nationalNumber);
+        }
         return formeNumber == 0 ? legendaries.contains(this.number) : legendaries.contains(this.baseForme.number);
     }
 
     public boolean isStrongLegendary() {
+        Pokemon base = nationalBase();
+        if (base.nationalNumber > 0) {
+            return strongLegendaries.contains(base.nationalNumber) || strongLegendariesGen8Plus.contains(base.nationalNumber);
+        }
         return formeNumber == 0 ? strongLegendaries.contains(this.number) : strongLegendaries.contains(this.baseForme.number);
     }
 
@@ -315,6 +350,9 @@ public class Pokemon implements Comparable<Pokemon> {
     // In contexts where formes are involved, use "if (ultraBeastList.contains(...))" instead,
     // assuming "checkPokemonRestrictions" has been used at some point beforehand.
     public boolean isUltraBeast() {
+        if (nationalNumber > 0) {
+            return ultraBeasts.contains(nationalNumber) || paradoxPokemon.contains(nationalNumber);
+        }
         return ultraBeasts.contains(this.number);
     }
 

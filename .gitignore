@@ -42,3 +42,8 @@ util/log
 out/
 .idea/
 *.iml
+# build output
+/build/
+/dist/
+/build-tools/formc/lib/
+/build-tools/formc/classes/
