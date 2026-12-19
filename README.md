@@ -18,10 +18,13 @@ If it breaks, I'll be as surprised as you, and about as qualified to fix it. Goo
 
 ## Using it
 
-1. Grab Java 8 or newer.
-2. Build it with `./build.sh` (needs a JDK and Maven), which gives you `dist/PokeRandoZX.jar`.
-3. Run `dist/launcher_UNIX.sh` (or the Windows/Mac launcher), open your Boundless Black 2 v1.1.0 ROM and
-   randomize like normal. **Save to a new file**, don't overwrite your ROM.
+1. Download `PokeRandoZX-BoundlessBB2.zip` from the [Releases](../../releases) page and unzip it.
+2. Have Java 8 or newer installed.
+3. Run the launcher for your system (`launcher_WINDOWS.bat`, `launcher_UNIX.sh` or `launcher_MAC.command`),
+   open your Boundless Black 2 v1.1.0 ROM and randomize like normal. **Save to a new file**, don't
+   overwrite your ROM.
+
+Want to build it yourself anyway? `./build.sh` (needs a JDK and Maven) gives you `dist/PokeRandoZX.jar`.
 
 Normal Gen 1-7 ROMs should still work exactly like upstream, according to the AI.
 
